@@ -24,8 +24,8 @@ app.post('/events', async (c) => {
     new PutRecordCommand({
       StreamName: streamName,
       Data: Buffer.from(JSON.stringify(event)),
-      PartitionKey: type
-    })
+      PartitionKey: type,
+    }),
   );
 
   return c.json({ message: 'Event ingested', event });
@@ -38,14 +38,12 @@ app.get('/analytics', async (c) => {
     eventType: item.pk,
     hourBucket: item.sk,
     count: item.eventCount,
-    lastUpdated: item.lastUpdated
+    lastUpdated: item.lastUpdated,
   }));
 
   return c.json({ analytics });
 });
 
-app.get('/', (c) =>
-  c.json({ service: 'kinesis-realtime-analytics', endpoints: ['POST /events', 'GET /analytics'] })
-);
+app.get('/', (c) => c.json({ service: 'kinesis-realtime-analytics', endpoints: ['POST /events', 'GET /analytics'] }));
 
 export const handler = handle(app);

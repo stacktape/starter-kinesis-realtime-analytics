@@ -16,7 +16,9 @@ const handler = async (event: { Records: KinesisRecord[] }) => {
   for (const record of event.Records) {
     const payload = JSON.parse(Buffer.from(record.kinesis.data, 'base64').toString('utf-8'));
     const eventType = payload.type || 'unknown';
-    const hour = payload.timestamp ? payload.timestamp.slice(0, 13) + ':00' : new Date().toISOString().slice(0, 13) + ':00';
+    const hour = payload.timestamp
+      ? payload.timestamp.slice(0, 13) + ':00'
+      : new Date().toISOString().slice(0, 13) + ':00';
     const key = `${eventType}#${hour}`;
 
     const existing = aggregates.get(key);
@@ -36,9 +38,9 @@ const handler = async (event: { Records: KinesisRecord[] }) => {
         UpdateExpression: 'ADD eventCount :count SET lastUpdated = :now',
         ExpressionAttributeValues: {
           ':count': agg.count,
-          ':now': new Date().toISOString()
-        }
-      })
+          ':now': new Date().toISOString(),
+        },
+      }),
     );
   }
 
